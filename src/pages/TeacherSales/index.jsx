@@ -21,7 +21,6 @@ import useTeachers from '../../hooks/useTeachers';
 import useManualSales from '../../hooks/useManualSales';
 import ResponsiveTable from '../../components/ResponsiveTable';
 import { useSync } from '../../contexts/SyncContext';
-import { useAuth } from '../../contexts/AuthContext';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   PlusOutlined,
@@ -162,7 +161,6 @@ const salesColumns = [
 
 function TeacherSales() {
   const { id } = useParams();
-  const { isTeacher } = useAuth();
   const { data: teachers } = useTeachers();
   const { saving: savingSale, createSale, getSalesByTeacher, deleteSale } = useManualSales();
   const { allClients } = useSync();
@@ -657,21 +655,17 @@ function TeacherSales() {
               { label: 'Todos', value: 'todos' },
             ]}
           />
-          {!isTeacher ? (
-            <DatePicker
-              picker="month"
-              value={selectedMonth}
-              onChange={(date) => {
-                if (!isTeacher) setSelectedMonth(date || null);
-              }}
-              format="MMMM/YYYY"
-              allowClear={false}
-              placeholder="Todas as datas"
-              disabled={loading || isTeacher}
-              disabledDate={(current) => current && current.isAfter(dayjs(), 'month')}
-              style={{ width: 170 }}
-            />
-          ) : null}
+          <DatePicker
+            picker="month"
+            value={selectedMonth}
+            onChange={(date) => setSelectedMonth(date || null)}
+            format="MMMM/YYYY"
+            allowClear={false}
+            placeholder="Todas as datas"
+            disabled={loading}
+            disabledDate={(current) => current && current.isAfter(dayjs(), 'month')}
+            style={{ width: 170 }}
+          />
         </Space>
       </div>
 
@@ -773,7 +767,7 @@ function TeacherSales() {
         cancelText="Cancelar"
         onOk={handleSaveSale}
         confirmLoading={savingSale}
-        destroyOnClose
+        destroyOnHidden
       >
         <Form form={saleForm} layout="vertical">
           <Form.Item
